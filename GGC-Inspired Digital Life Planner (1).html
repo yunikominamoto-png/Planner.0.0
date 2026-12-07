@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Life Planner</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#F2ECE1',
+            espresso: '#3D352E',
+            taupe: '#8C8278',
+            sage: '#5F7A61',
+            sageLight: '#EBF0EB',
+            borderWarm: '#EAE3D9',
+            roseAccent: '#D8648B'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #5F7A61;
+      --accent-light: #EBF0EB;
+      --bg-cream: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-sand: #F2ECE1;
+      --text-espresso: #3D352E;
+      --text-taupe: #8C8278;
+      --border-warm: #EAE3D9;
+    }
+
+    body.dark-mode {
+      --bg-cream: #1E1A17;
+      --bg-card: #2A2420;
+      --bg-sand: #352E29;
+      --text-espresso: #F2ECE1;
+      --text-taupe: #A89E94;
+      --border-warm: #3E3630;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-espresso);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Dynamic Theme & Accent Overrides */
+    .bg-cream { background-color: var(--bg-cream) !important; }
+    .bg-white { background-color: var(--bg-card) !important; }
+    .bg-sand { background-color: var(--bg-sand) !important; }
+    .text-espresso { color: var(--text-espresso) !important; }
+    .text-taupe { color: var(--text-taupe) !important; }
+    .border-borderWarm { border-color: var(--border-warm) !important; }
+    .bg-sage { background-color: var(--accent) !important; }
+    .text-sage { color: var(--accent) !important; }
+    .border-sage { border-color: var(--accent) !important; }
+    .bg-sageLight { background-color: var(--accent-light) !important; }
+    .ring-sage { --tw-ring-color: var(--accent) !important; }
+
+    /* Paper Styles for Notebook */
+    .paper-lined {
+      background-image: repeating-linear-gradient(
+        transparent,
+        transparent 31px,
+        var(--border-warm) 31px,
+        var(--border-warm) 32px
+      );
+      line-height: 32px;
+      padding-top: 6px;
+    }
+    .paper-dot {
+      background-image: radial-gradient(var(--text-taupe) 1px, transparent 1px);
+      background-size: 20px 20px;
+      line-height: 28px;
+    }
+    .paper-grid {
+      background-image:
+        linear-gradient(to right, var(--border-warm) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-warm) 1px, transparent 1px);
+      background-size: 24px 24px;
+      line-height: 24px;
+    }
+    .paper-blank {
+      background-image: none;
+      line-height: 1.65;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF7F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D9D0C5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8ACA0;
+    }
+
+    /* Custom checkbox styling */
+    .planner-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid #B8ACA0;
+      border-radius: 5px;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .planner-checkbox:checked {
+      background-color: #5F7A61;
+      border-color: #5F7A61;
+    }
+    .planner-checkbox:checked::after {
+      content: '';
+      width: 5px;
+      height: 9px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-borderWarm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-sage text-white flex items-center justify-center font-serif font-semibold text-lg shadow-sm">
+              L
+            </div>
+            <div>
+              <h1 class="font-serif text-lg sm:text-xl font-semibold text-espresso leading-tight">Life Planner</h1>
+              <p class="text-[11px] text-taupe tracking-wide uppercase">All-in-one Digital Space</p>
+            </div>
+          </div>
+          <!-- Auto-save indicator -->
+          <span id="saveStatus" class="md:hidden text-xs text-sage bg-sageLight px-2.5 py-1 rounded-full font-medium">
+            Saved
+          </span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0" aria-label="Planner Views">
+          <button onclick="switchView('today')" data-view="today" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Today
+          </button>
+          <button onclick="switchView('weekly')" data-view="weekly" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Weekly
+          </button>
+          <button onclick="switchView('monthly')" data-view="monthly" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Monthly
+          </button>
+          <button onclick="switchView('habits')" data-view="habits" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Habits &amp; Wellness
+          </button>
+          <button onclick="switchView('meals')" data-view="meals" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Meals &amp; Groceries
+          </button>
+          <button onclick="switchView('home')" data-view="home" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Home &amp; Lists
+          </button>
+          <button onclick="switchView('notebook')" data-view="notebook" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Notebook
+          </button>
+          <button onclick="switchView('travel')" data-view="travel" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Travel
+          </button>
+          <button onclick="switchView('reset')" data-view="reset" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+            Life Reset
+          </button>
+          <button onclick="switchView('settings')" data-view="settings" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all" title="Customize">
+            &#9881; Settings
+          </button>
+        </nav>
+
+        <!-- Desktop Save Status -->
+        <div class="hidden md:flex items-center gap-2">
+          <span id="saveStatusDesktop" class="text-xs text-sage bg-sageLight px-3 py-1.5 rounded-full font-medium">
+            Auto-saved
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div id="appContent" class="space-y-6">
+      <!-- Dynamic view content rendered here -->
+    </div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-borderWarm py-4 text-center text-xs text-taupe">
+    <p>All data is stored locally in your browser. No account or subscription required.</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'ggc_digital_life_planner_v1';
+
+    /**
+     * Format a Date object as YYYY-MM-DD in local time.
+     */
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Parse YYYY-MM-DD into a local Date object.
+     */
+    function parseDateKey(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    /**
+     * Generate a short unique ID.
+     */
+    function uid() {
+      return Math.random().toString(36).substring(2, 9);
+    }
+
+    const todayStr = formatDateKey(new Date());
+
+    // Default initial state with helpful sample entries
+    const defaultState = {
+      currentView: 'today',
+      selectedDate: todayStr,
+      calendarMonth: new Date().getMonth(),
+      calendarYear: new Date().getFullYear(),
+      activeCollection: 'books',
+      days: {
+        [todayStr]: {
+          schedule: [
+            { id: uid(), time: '08:00', title: 'Morning coffee & intention setting' },
+            { id: uid(), time: '09:30', title: 'Deep work block' },
+            { id: uid(), time: '12:30', title: 'Lunch & short walk outside' },
+            { id: uid(), time: '15:00', title: 'Emails & admin wrap-up' }
+          ],
+          priorities: [
+            { text: 'Complete main project milestone', done: false },
+            { text: '30 minutes of movement', done: true },
+            { text: 'Prep dinner ingredients', done: false }
+          ],
+          todos: [
+            { id: uid(), text: 'Reply to Sarah about weekend plans', done: false },
+            { id: uid(), text: 'Order more coffee beans', done: true },
+            { id: uid(), text: 'Review monthly budget', done: false }
+          ],
+          meals: {
+            breakfast: 'Oatmeal with berries & honey',
+            lunch: 'Mediterranean grain bowl',
+            dinner: 'Lemon herb salmon with greens'
+          },
+          wellness: {
+            mood: 'Good',
+            energy: 4,
+            water: 5,
+            sleep: 7.5
+          }
+        }
+      },
+      weekly: {
+        priorities: [
+          { id: uid(), text: 'Stay consistent with morning routine', done: false },
+          { id: uid(), text: 'Finish reading current book', done: false },
+          { id: uid(), text: 'Declutter home office', done: true }
+        ],
+        goals: [
+          { id: uid(), text: 'Workout 4 times this week', done: false },
+          { id: uid(), text: 'Cook at home 5 nights', done: false }
+        ],
+        days: {
+          Mon: [{ id: uid(), text: 'Team sync 10am', done: true }],
+          Tue: [{ id: uid(), text: 'Grocery run', done: false }],
+          Wed: [{ id: uid(), text: 'Pilates class 6pm', done: false }],
+          Thu: [],
+          Fri: [{ id: uid(), text: 'Dinner with friends', done: false }],
+          Sat: [{ id: uid(), text: 'Farmers market', done: false }],
+          Sun: [{ id: uid(), text: 'Weekly reset & meal prep', done: false }]
+        }
+      },
+      monthlyEvents: {
+        [todayStr]: [{ id: uid(), text: 'Monthly review session', done: false }]
+      },
+      habits: [
+        { id: uid(), name: '8 glasses of water', completedDates: { [todayStr]: true } },
+        { id: uid(), name: 'Get outside 20 mins', completedDates: { [todayStr]: true } },
+        { id: uid(), name: 'Read 20 pages', completedDates: {} },
+        { id: uid(), name: '10-minute tidy', completedDates: {} }
+      ],
+      mealPlan: {
+        Mon: { breakfast: 'Oatmeal & berries', lunch: 'Grain bowl', dinner: 'Lemon herb salmon' },
+        Tue: { breakfast: 'Avocado toast', lunch: 'Leftover salmon', dinner: 'Chicken stir-fry' },
+        Wed: { breakfast: 'Greek yogurt parfait', lunch: 'Turkey wrap', dinner: 'Pasta primavera' },
+        Thu: { breakfast: 'Smoothie bowl', lunch: 'Quinoa salad', dinner: 'Taco night' },
+        Fri: { breakfast: 'Scrambled eggs', lunch: 'Soup & sourdough', dinner: 'Homemade pizza' },
+        Sat: { breakfast: 'Pancakes', lunch: 'Caprese sandwich', dinner: 'Grilled steak & veggies' },
+        Sun: { breakfast: 'Eggs Benedict', lunch: 'Roast chicken salad', dinner: 'Sunday risotto' }
+      },
+      groceries: [
+        { id: uid(), text: 'Oats & mixed berries', done: true },
+        { id: uid(), text: 'Salmon fillets', done: false },
+        { id: uid(), text: 'Baby spinach & arugula', done: false },
+        { id: uid(), text: 'Sourdough bread', done: false }
+      ],
+      cleaning: {
+        daily: [
+          { id: uid(), text: 'Make the bed', done: true },
+          { id: uid(), text: 'Wipe kitchen counters', done: false },
+          { id: uid(), text: 'Load/unload dishwasher', done: false }
+        ],
+        weekly: [
+          { id: uid(), text: 'Vacuum & mop floors', done: false },
+          { id: uid(), text: 'Change bed linens', done: false },
+          { id: uid(), text: 'Clean bathrooms', done: false }
+        ],
+        monthly: [
+          { id: uid(), text: 'Deep clean fridge', done: false },
+          { id: uid(), text: 'Dust baseboards & blinds', done: false }
+        ]
+      },
+      collections: {
+        books: [
+          { id: uid(), text: 'Atomic Habits — James Clear', done: true },
+          { id: uid(), text: 'Tomorrow, and Tomorrow, and Tomorrow', done: false }
+        ],
+        movies: [
+          { id: uid(), text: 'Past Lives', done: false },
+          { id: uid(), text: 'The Bear (Season 3)', done: false }
+        ],
+        places: [
+          { id: uid(), text: 'Kyoto, Japan', done: false },
+          { id: uid(), text: 'Local Botanical Gardens', done: true }
+        ],
+        gifts: [
+          { id: uid(), text: 'Mom — Linen apron', done: false },
+          { id: uid(), text: 'Alex — Pour-over coffee set', done: true }
+        ]
+      },
+      activeNoteId: 'note-1',
+      notes: [
+        {
+          id: 'note-1',
+          title: 'Brain dump',
+          paper: 'lined',
+          body: '1. Ideas for the weekend\n2. Books to borrow from the library\n3. Things to declutter before next month'
+        },
+        {
+          id: 'note-2',
+          title: 'Q4 board pack',
+          paper: 'dot',
+          body: 'Structure:\n1. Where we landed against target\n2. What actually moved it\n3. Three things to change for Q1'
+        }
+      ],
+      activeTripId: 'trip-1',
+      trips: [
+        {
+          id: 'trip-1',
+          name: 'Lisbon Getaway',
+          dates: '12 - 18 Sep',
+          planner: [
+            { id: uid(), item: 'Flights', status: 'Booked' },
+            { id: uid(), item: 'Accommodation', status: 'Booked' },
+            { id: uid(), item: 'Airport parking', status: 'Needed' },
+            { id: uid(), item: 'Travel insurance', status: 'Done' },
+            { id: uid(), item: 'Passport / Visa', status: 'Done' }
+          ],
+          itinerary: [
+            { id: uid(), day: 'Day 1', plan: 'Land at midday, walk down to the water' },
+            { id: uid(), day: 'Day 2', plan: 'Tram 28 and the castle' },
+            { id: uid(), day: 'Day 3', plan: 'Beach day at Cascais' }
+          ],
+          packing: [
+            { id: uid(), text: 'Passports', done: true },
+            { id: uid(), text: 'Chargers & adapter', done: true },
+            { id: uid(), text: 'Sun cream', done: false },
+            { id: uid(), text: 'Walking shoes', done: false }
+          ],
+          places: [
+            { id: uid(), text: 'Time Out Market' },
+            { id: uid(), text: 'Pastéis de Belém' }
+          ],
+          budget: [
+            { id: uid(), item: 'Flights', amount: 340 },
+            { id: uid(), item: 'Apartment', amount: 620 },
+            { id: uid(), item: 'Food & dining', amount: 400 }
+          ]
+        }
+      ],
+      lifeReset: [
+        { step: 1, title: 'Clear the decks', desc: 'Empty your inbox, tidy your space, write it all down.', targetView: 'today', btnLabel: 'Open Today', done: false },
+        { step: 2, title: 'Brain dump & sort', desc: 'Turn the pile into projects, tasks, and someday items.', targetView: 'notebook', btnLabel: 'Open Notebook', done: false },
+        { step: 3, title: 'Review the big picture', desc: 'Revisit your yearly goals and word of the year.', targetView: 'monthly', btnLabel: 'Open Monthly', done: false },
+        { step: 4, title: 'Reset routines', desc: 'Rebuild your morning and evening anchors.', targetView: 'habits', btnLabel: 'Open Wellness', done: false },
+        { step: 5, title: 'Plan the month', desc: 'Move what matters onto the calendar.', targetView: 'monthly', btnLabel: 'Open Monthly', done: false },
+        { step: 6, title: 'Plan the week', desc: 'Choose 3 priorities and schedule them.', targetView: 'weekly', btnLabel: 'Open Weekly', done: false },
+        { step: 7, title: 'Start small', desc: 'Do the first tiny task on the list. Momentum beats motivation.', targetView: 'today', btnLabel: 'Open Today', done: false }
+      ],
+      settings: {
+        theme: 'light',
+        accent: '#5F7A61',
+        accentLight: '#EBF0EB',
+        defaultPaper: 'lined',
+        labels: [
+          { id: uid(), name: 'Work', color: '#5F7A61' },
+          { id: uid(), name: 'Personal', color: '#D8648B' },
+          { id: uid(), name: 'Family', color: '#C87D55' },
+          { id: uid(), name: 'Health', color: '#5B7C99' },
+          { id: uid(), name: 'Money', color: '#C49A45' },
+          { id: uid(), name: 'Friends', color: '#8A7090' }
+        ]
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch (e) {
+        console.error('Failed to load state from localStorage:', e);
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        flashSaved();
+      } catch (e) {
+        console.error('Failed to save state to localStorage:', e);
+      }
+    }
+
+    function flashSaved() {
+      const els = [document.getElementById('saveStatus'), document.getElementById('saveStatusDesktop')];
+      els.forEach(el => {
+        if (!el) return;
+        el.textContent = 'Saving...';
+        setTimeout(() => {
+          el.textContent = el.id === 'saveStatus' ? 'Saved' : 'Auto-saved';
+        }, 400);
+      });
+    }
+
+    /**
+     * Ensure a day object exists for a given YYYY-MM-DD key.
+     */
+    function getDayData(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = {
+          schedule: [],
+          priorities: [
+            { text: '', done: false },
+            { text: '', done: false },
+            { text: '', done: false }
+          ],
+          todos: [],
+          meals: { breakfast: '', lunch: '', dinner: '' },
+          wellness: { mood: 'Good', energy: 3, water: 0, sleep: 7 }
+        };
+      }
+      return state.days[dateStr];
+    }
+
+    /**
+     * Escape HTML to prevent XSS in user-entered text.
+     */
+    function esc(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // NAVIGATION & RENDERING
+    // =========================================================================
+    function switchView(view) {
+      state.currentView = view;
+      saveState();
+      render();
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.view === state.currentView;
+        if (isActive) {
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all bg-espresso text-white shadow-sm';
+        } else {
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-taupe hover:text-espresso hover:bg-sand/70';
+        }
+      });
+    }
+
+    function render() {
+      updateNavStyles();
+      const container = document.getElementById('appContent');
+      switch (state.currentView) {
+        case 'today':
+          container.innerHTML = renderTodayView();
+          break;
+        case 'weekly':
+          container.innerHTML = renderWeeklyView();
+          break;
+        case 'monthly':
+          container.innerHTML = renderMonthlyView();
+          break;
+        case 'habits':
+          container.innerHTML = renderHabitsView();
+          break;
+        case 'meals':
+          container.innerHTML = renderMealsView();
+          break;
+        case 'home':
+          container.innerHTML = renderHomeView();
+          break;
+        case 'notebook':
+          container.innerHTML = renderNotebookView();
+          break;
+        case 'travel':
+          container.innerHTML = renderTravelView();
+          break;
+        case 'reset':
+          container.innerHTML = renderResetView();
+          break;
+        case 'settings':
+          container.innerHTML = renderSettingsView();
+          break;
+        default:
+          container.innerHTML = renderTodayView();
+      }
+    }
+
+    // =========================================================================
+    // 1. TODAY (DASHBOARD) VIEW
+    // =========================================================================
+    function changeDay(offset) {
+      const d = parseDateKey(state.selectedDate);
+      d.setDate(d.getDate() + offset);
+      state.selectedDate = formatDateKey(d);
+      saveState();
+      render();
+    }
+
+    function goToToday() {
+      state.selectedDate = formatDateKey(new Date());
+      saveState();
+      render();
+    }
+
+    function renderTodayView() {
+      const dateStr = state.selectedDate;
+      const dateObj = parseDateKey(dateStr);
+      const formattedDate = dateObj.toLocaleDateString('en-US', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const day = getDayData(dateStr);
+      const sortedSchedule = [...day.schedule].sort((a, b) => a.time.localeCompare(b.time));
+
+      const completedHabitsCount = state.habits.filter(h => h.completedDates[dateStr]).length;
+      const totalHabits = state.habits.length;
+
+      return `
+        <!-- Date Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-borderWarm">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Home | Dashboard</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">${formattedDate}</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeDay(-1)" class="px-3 py-2 rounded-xl bg-white border border-borderWarm text-espresso hover:bg-sand/60 text-sm transition" title="Previous Day">
+              &larr; Prev
+            </button>
+            <button onclick="goToToday()" class="px-3.5 py-2 rounded-xl bg-sageLight text-sage font-medium hover:bg-sage hover:text-white text-sm transition">
+              Today
+            </button>
+            <button onclick="changeDay(1)" class="px-3 py-2 rounded-xl bg-white border border-borderWarm text-espresso hover:bg-sand/60 text-sm transition" title="Next Day">
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left Column: Daily Schedule (5 cols) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-serif text-xl font-semibold text-espresso">The Day's Schedule</h3>
+              <span class="text-xs text-taupe">${sortedSchedule.length} blocks</span>
+            </div>
+
+            <!-- Add Time Block Form -->
+            <form onsubmit="addScheduleBlock(event)" class="flex gap-2 mb-4">
+              <input type="time" id="schedTime" required value="09:00"
+                class="px-2.5 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+              <input type="text" id="schedTitle" placeholder="Add time block..." required
+                class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso placeholder-taupe focus:outline-none focus:border-sage" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage/90 transition">
+                +
+              </button>
+            </form>
+
+            <!-- Schedule List -->
+            <div class="space-y-2.5 flex-1 overflow-y-auto max-h-[460px] pr-1">
+              ${sortedSchedule.length === 0 ? `
+                <p class="text-sm text-taupe italic py-8 text-center">No time blocks yet. Add one above to structure your day.</p>
+              ` : sortedSchedule.map(item => `
+                <div class="group flex items-center gap-3 p-3 rounded-xl bg-cream/60 border border-borderWarm/60 hover:border-sage/40 transition">
+                  <span class="text-xs font-semibold text-sage bg-sageLight px-2.5 py-1 rounded-lg whitespace-nowrap">${esc(item.time)}</span>
+                  <input type="text" value="${esc(item.title)}" onchange="updateScheduleBlock('${item.id}', this.value)"
+                    class="flex-1 bg-transparent text-sm text-espresso focus:outline-none focus:underline" />
+                  <button onclick="deleteScheduleBlock('${item.id}')" class="text-taupe hover:text-roseAccent opacity-70 group-hover:opacity-100 transition text-sm px-1" title="Delete">
+                    &times;
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Middle Column: Top 3 Priorities & To-Dos (4 cols) -->
+          <div class="lg:col-span-4 space-y-6">
+            
+            <!-- Top 3 Priorities -->
+            <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Top 3 Priorities</h3>
+              <div class="space-y-3">
+                ${day.priorities.map((p, idx) => `
+                  <div class="flex items-center gap-3 p-2.5 rounded-xl bg-cream/50 border border-borderWarm/60">
+                    <span class="w-5 h-5 rounded-full bg-sand text-espresso text-xs font-semibold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
+                    <input type="checkbox" class="planner-checkbox" ${p.done ? 'checked' : ''} onchange="togglePriority(${idx})" />
+                    <input type="text" value="${esc(p.text)}" placeholder="Priority ${idx + 1}..."
+                      onchange="updatePriority(${idx}, this.value)"
+                      class="flex-1 bg-transparent text-sm ${p.done ? 'line-through text-taupe' : 'text-espresso'} placeholder-taupe/70 focus:outline-none" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- To-Dos -->
+            <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-espresso">To-Dos</h3>
+                <span class="text-xs text-taupe">${day.todos.filter(t => t.done).length}/${day.todos.length} done</span>
+              </div>
+
+              <form onsubmit="addTodo(event)" class="flex gap-2 mb-4">
+                <input type="text" id="newTodoInput" placeholder="Quick-add task..." required
+                  class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso placeholder-taupe focus:outline-none focus:border-sage" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-espresso text-white text-sm font-medium hover:bg-espresso/90 transition">
+                  Add
+                </button>
+              </form>
+
+              <div class="space-y-2 max-h-[240px] overflow-y-auto pr-1">
+                ${day.todos.length === 0 ? `
+                  <p class="text-sm text-taupe italic py-4 text-center">All clear for today.</p>
+                ` : day.todos.map(t => `
+                  <div class="group flex items-center gap-2.5 p-2 rounded-xl hover:bg-cream/60 transition">
+                    <input type="checkbox" class="planner-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo('${t.id}')" />
+                    <span class="flex-1 text-sm ${t.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(t.text)}</span>
+                    <button onclick="deleteTodo('${t.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100 text-sm px-1">&times;</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Habits & Meals (3 cols) -->
+          <div class="lg:col-span-3 space-y-6">
+            
+            <!-- Today's Habits (Synced with Habits Tab) -->
+            <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-espresso">Today's Habits</h3>
+                <span class="text-xs font-medium text-sage bg-sageLight px-2 py-0.5 rounded-full">${completedHabitsCount}/${totalHabits}</span>
+              </div>
+              <div class="space-y-2.5">
+                ${state.habits.length === 0 ? `
+                  <p class="text-xs text-taupe italic">Add habits in the Habits & Wellness tab.</p>
+                ` : state.habits.map(h => {
+                  const checked = !!h.completedDates[dateStr];
+                  return `
+                    <label class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-cream/60 cursor-pointer transition">
+                      <input type="checkbox" class="planner-checkbox" ${checked ? 'checked' : ''} onchange="toggleHabitDate('${h.id}', '${dateStr}')" />
+                      <span class="text-sm ${checked ? 'line-through text-taupe' : 'text-espresso'}">${esc(h.name)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Today's Meals -->
+            <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Today's Meals</h3>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-taupe mb-1">Breakfast</label>
+                  <input type="text" value="${esc(day.meals.breakfast)}" placeholder="What's for breakfast?"
+                    onchange="updateDayMeal('breakfast', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso placeholder-taupe/70 focus:outline-none focus:border-sage" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-taupe mb-1">Lunch</label>
+                  <input type="text" value="${esc(day.meals.lunch)}" placeholder="What's for lunch?"
+                    onchange="updateDayMeal('lunch', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso placeholder-taupe/70 focus:outline-none focus:border-sage" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold uppercase tracking-wider text-taupe mb-1">Dinner</label>
+                  <input type="text" value="${esc(day.meals.dinner)}" placeholder="What's for dinner?"
+                    onchange="updateDayMeal('dinner', this.value)"
+                    class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso placeholder-taupe/70 focus:outline-none focus:border-sage" />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    // Today View Handlers
+    function addScheduleBlock(e) {
+      e.preventDefault();
+      const time = document.getElementById('schedTime').value;
+      const title = document.getElementById('schedTitle').value.trim();
+      if (!title) return;
+      const day = getDayData(state.selectedDate);
+      day.schedule.push({ id: uid(), time, title });
+      saveState();
+      render();
+    }
+
+    function updateScheduleBlock(id, newTitle) {
+      const day = getDayData(state.selectedDate);
+      const item = day.schedule.find(s => s.id === id);
+      if (item) {
+        item.title = newTitle.trim();
+        saveState();
+      }
+    }
+
+    function deleteScheduleBlock(id) {
+      const day = getDayData(state.selectedDate);
+      day.schedule = day.schedule.filter(s => s.id !== id);
+      saveState();
+      render();
+    }
+
+    function togglePriority(idx) {
+      const day = getDayData(state.selectedDate);
+      day.priorities[idx].done = !day.priorities[idx].done;
+      saveState();
+      render();
+    }
+
+    function updatePriority(idx, text) {
+      const day = getDayData(state.selectedDate);
+      day.priorities[idx].text = text;
+      saveState();
+    }
+
+    function addTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById('newTodoInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const day = getDayData(state.selectedDate);
+      day.todos.push({ id: uid(), text, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleTodo(id) {
+      const day = getDayData(state.selectedDate);
+      const t = day.todos.find(item => item.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteTodo(id) {
+      const day = getDayData(state.selectedDate);
+      day.todos = day.todos.filter(item => item.id !== id);
+      saveState();
+      render();
+    }
+
+    function updateDayMeal(mealType, value) {
+      const day = getDayData(state.selectedDate);
+      day.meals[mealType] = value;
+      saveState();
+    }
+
+    // =========================================================================
+    // 2. WEEKLY VIEW
+    // =========================================================================
+    function renderWeeklyView() {
+      const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      return `
+        <div class="pb-2 border-b border-borderWarm">
+          <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Plan | Weekly</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Your week, laid out.</h2>
+          <p class="text-sm text-taupe mt-1">Priorities, weekly goals, and a 7-day overview of your tasks.</p>
+        </div>
+
+        <!-- Top Row: Weekly Priorities & Weekly Goals -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Weekly Priorities -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+            <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Weekly Priorities</h3>
+            <form onsubmit="addWeeklyItem(event, 'priorities')" class="flex gap-2 mb-4">
+              <input type="text" id="weeklyPriorityInput" placeholder="Add weekly priority..." required
+                class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage/90 transition">+</button>
+            </form>
+            <div class="space-y-2">
+              ${state.weekly.priorities.map(p => `
+                <div class="group flex items-center gap-2.5 p-2 rounded-xl hover:bg-cream/60 transition">
+                  <input type="checkbox" class="planner-checkbox" ${p.done ? 'checked' : ''} onchange="toggleWeeklyItem('priorities', '${p.id}')" />
+                  <span class="flex-1 text-sm ${p.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(p.text)}</span>
+                  <button onclick="deleteWeeklyItem('priorities', '${p.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100 text-sm px-1">&times;</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Weekly Goals -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+            <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Weekly Goals</h3>
+            <form onsubmit="addWeeklyItem(event, 'goals')" class="flex gap-2 mb-4">
+              <input type="text" id="weeklyGoalInput" placeholder="Add weekly goal..." required
+                class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-espresso text-white text-sm font-medium hover:bg-espresso/90 transition">+</button>
+            </form>
+            <div class="space-y-2">
+              ${state.weekly.goals.map(g => `
+                <div class="group flex items-center gap-2.5 p-2 rounded-xl hover:bg-cream/60 transition">
+                  <input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleWeeklyItem('goals', '${g.id}')" />
+                  <span class="flex-1 text-sm ${g.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(g.text)}</span>
+                  <button onclick="deleteWeeklyItem('goals', '${g.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100 text-sm px-1">&times;</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Overview Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4">
+          ${daysOfWeek.map(dayName => {
+            const items = state.weekly.days[dayName] || [];
+            return `
+              <div class="bg-white rounded-2xl border border-borderWarm p-4 shadow-sm flex flex-col">
+                <h4 class="font-serif text-lg font-semibold text-espresso border-b border-borderWarm pb-2 mb-3">${dayName}</h4>
+                <div class="space-y-2 flex-1 mb-3">
+                  ${items.length === 0 ? `<p class="text-xs text-taupe/70 italic">No tasks</p>` : items.map(item => `
+                    <div class="group flex items-start gap-2 text-xs">
+                      <input type="checkbox" class="planner-checkbox mt-0.5" ${item.done ? 'checked' : ''} onchange="toggleWeeklyDayTask('${dayName}', '${item.id}')" />
+                      <span class="flex-1 ${item.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(item.text)}</span>
+                      <button onclick="deleteWeeklyDayTask('${dayName}', '${item.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100">&times;</button>
+                    </div>
+                  `).join('')}
+                </div>
+                <form onsubmit="addWeeklyDayTask(event, '${dayName}')" class="flex gap-1 mt-auto pt-2 border-t border-borderWarm/50">
+                  <input type="text" id="weekDay-${dayName}" placeholder="Add..." required
+                    class="w-full px-2 py-1.5 rounded-lg bg-cream/60 border border-borderWarm text-xs text-espresso focus:outline-none focus:border-sage" />
+                  <button type="submit" class="px-2 py-1.5 rounded-lg bg-sageLight text-sage font-semibold text-xs hover:bg-sage hover:text-white transition">+</button>
+                </form>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function addWeeklyItem(e, listType) {
+      e.preventDefault();
+      const inputId = listType === 'priorities' ? 'weeklyPriorityInput' : 'weeklyGoalInput';
+      const text = document.getElementById(inputId).value.trim();
+      if (!text) return;
+      state.weekly[listType].push({ id: uid(), text, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleWeeklyItem(listType, id) {
+      const item = state.weekly[listType].find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteWeeklyItem(listType, id) {
+      state.weekly[listType] = state.weekly[listType].filter(i => i.id !== id);
+      saveState();
+      render();
+    }
+
+    function addWeeklyDayTask(e, dayName) {
+      e.preventDefault();
+      const input = document.getElementById(`weekDay-${dayName}`);
+      const text = input.value.trim();
+      if (!text) return;
+      if (!state.weekly.days[dayName]) state.weekly.days[dayName] = [];
+      state.weekly.days[dayName].push({ id: uid(), text, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleWeeklyDayTask(dayName, id) {
+      const item = state.weekly.days[dayName].find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteWeeklyDayTask(dayName, id) {
+      state.weekly.days[dayName] = state.weekly.days[dayName].filter(i => i.id !== id);
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 3. MONTHLY VIEW
+    // =========================================================================
+    function changeMonth(offset) {
+      let m = state.calendarMonth + offset;
+      let y = state.calendarYear;
+      if (m < 0) {
+        m = 11;
+        y--;
+      } else if (m > 11) {
+        m = 0;
+        y++;
+      }
+      state.calendarMonth = m;
+      state.calendarYear = y;
+      saveState();
+      render();
+    }
+
+    function selectCalendarDay(dateStr) {
+      state.selectedDate = dateStr;
+      saveState();
+      render();
+    }
+
+    function renderMonthlyView() {
+      const year = state.calendarYear;
+      const month = state.calendarMonth;
+      const monthName = new Date(year, month, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      const firstDayIndex = new Date(year, month, 1).getDay(); // 0 = Sun
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const selectedDate = state.selectedDate;
+      const selectedEvents = state.monthlyEvents[selectedDate] || [];
+
+      const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      let cells = '';
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        cells += `<div class="h-20 sm:h-24 rounded-xl bg-cream/40 border border-borderWarm/40"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const events = state.monthlyEvents[dateStr] || [];
+        const isSelected = dateStr === selectedDate;
+        const isToday = dateStr === formatDateKey(new Date());
+
+        cells += `
+          <button onclick="selectCalendarDay('${dateStr}')"
+            class="h-20 sm:h-24 p-2 rounded-xl border text-left flex flex-col justify-between transition
+            ${isSelected ? 'border-sage bg-sageLight/50 ring-1 ring-sage' : 'border-borderWarm bg-white hover:border-sage/50'}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs sm:text-sm font-medium ${isToday ? 'bg-espresso text-white w-6 h-6 rounded-full flex items-center justify-center' : 'text-espresso'}">
+                ${d}
+              </span>
+              ${events.length > 0 ? `<span class="w-2 h-2 rounded-full bg-sage"></span>` : ''}
+            </div>
+            <div class="space-y-0.5 overflow-hidden w-full">
+              ${events.slice(0, 2).map(ev => `
+                <div class="text-[10px] truncate px-1.5 py-0.5 rounded bg-sand text-espresso ${ev.done ? 'line-through opacity-60' : ''}">
+                  ${esc(ev.text)}
+                </div>
+              `).join('')}
+              ${events.length > 2 ? `<div class="text-[10px] text-taupe pl-1">+${events.length - 2} more</div>` : ''}
+            </div>
+          </button>
+        `;
+      }
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-borderWarm">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Plan | Monthly</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">A month you can actually see.</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="changeMonth(-1)" class="px-3 py-2 rounded-xl bg-white border border-borderWarm text-espresso hover:bg-sand/60 text-sm transition">&larr;</button>
+            <span class="font-serif text-lg font-semibold text-espresso px-3">${monthName}</span>
+            <button onclick="changeMonth(1)" class="px-3 py-2 rounded-xl bg-white border border-borderWarm text-espresso hover:bg-sand/60 text-sm transition">&rarr;</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Calendar Grid -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-borderWarm p-4 sm:p-6 shadow-sm">
+            <div class="grid grid-cols-7 gap-2 mb-2 text-center">
+              ${dayHeaders.map(h => `<div class="text-xs font-semibold uppercase tracking-wider text-taupe py-1">${h}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-2">
+              ${cells}
+            </div>
+          </div>
+
+          <!-- Selected Day Events Panel -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm flex flex-col">
+            <p class="text-xs font-semibold uppercase tracking-wider text-sage mb-1">Selected Date</p>
+            <h3 class="font-serif text-2xl font-semibold text-espresso mb-4">
+              ${parseDateKey(selectedDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+            </h3>
+
+            <form onsubmit="addMonthlyEvent(event)" class="flex gap-2 mb-4">
+              <input type="text" id="monthlyEventInput" placeholder="Add event or dated task..." required
+                class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage/90 transition">+</button>
+            </form>
+
+            <div class="space-y-2 flex-1 overflow-y-auto">
+              ${selectedEvents.length === 0 ? `
+                <p class="text-sm text-taupe italic py-6 text-center">No events on this day.</p>
+              ` : selectedEvents.map(ev => `
+                <div class="group flex items-center gap-2.5 p-2.5 rounded-xl bg-cream/60 border border-borderWarm/60">
+                  <input type="checkbox" class="planner-checkbox" ${ev.done ? 'checked' : ''} onchange="toggleMonthlyEvent('${selectedDate}', '${ev.id}')" />
+                  <span class="flex-1 text-sm ${ev.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(ev.text)}</span>
+                  <button onclick="deleteMonthlyEvent('${selectedDate}', '${ev.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100 text-sm px-1">&times;</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addMonthlyEvent(e) {
+      e.preventDefault();
+      const input = document.getElementById('monthlyEventInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const d = state.selectedDate;
+      if (!state.monthlyEvents[d]) state.monthlyEvents[d] = [];
+      state.monthlyEvents[d].push({ id: uid(), text, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleMonthlyEvent(dateStr, id) {
+      const ev = (state.monthlyEvents[dateStr] || []).find(i => i.id === id);
+      if (ev) {
+        ev.done = !ev.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteMonthlyEvent(dateStr, id) {
+      state.monthlyEvents[dateStr] = (state.monthlyEvents[dateStr] || []).filter(i => i.id !== id);
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 4. HABITS & WELLNESS VIEW
+    // =========================================================================
+    function renderHabitsView() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const monthLabel = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const dateStr = state.selectedDate;
+      const day = getDayData(dateStr);
+      const wellness = day.wellness || { mood: 'Good', energy: 3, water: 0, sleep: 7 };
+
+      // Calculate overall monthly completion percentage
+      let totalPossible = state.habits.length * daysInMonth;
+      let totalCompleted = 0;
+      state.habits.forEach(h => {
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          if (h.completedDates[key]) totalCompleted++;
+        }
+      });
+      const completionPct = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+
+      const moods = ['Great', 'Good', 'Okay', 'Low', 'Stressed'];
+
+      return `
+        <div class="pb-2 border-b border-borderWarm">
+          <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Grow &amp; Live | Habits &amp; Wellness</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Streaks that get you.</h2>
+        </div>
+
+        <!-- Habit Tracker Grid -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-espresso">Habit Tracker &mdash; ${monthLabel}</h3>
+              <p class="text-xs text-taupe mt-0.5">Click any square to toggle completion. Monthly completion: <strong class="text-sage">${completionPct}%</strong></p>
+            </div>
+            <form onsubmit="addHabit(event)" class="flex gap-2">
+              <input type="text" id="newHabitInput" placeholder="New habit..." required
+                class="px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage/90 transition">+ Add</button>
+            </form>
+          </div>
+
+          <div class="overflow-x-auto pb-2">
+            <table class="w-full text-left border-collapse min-w-[700px]">
+              <thead>
+                <tr>
+                  <th class="py-2 pr-4 text-xs font-semibold text-taupe uppercase tracking-wider w-48">Habit</th>
+                  ${Array.from({ length: daysInMonth }, (_, i) => `
+                    <th class="py-2 text-center text-[10px] font-medium text-taupe w-6">${i + 1}</th>
+                  `).join('')}
+                  <th class="py-2 pl-3 text-right text-xs font-semibold text-taupe">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-borderWarm/50">
+                ${state.habits.map(h => {
+                  let count = 0;
+                  const squares = Array.from({ length: daysInMonth }, (_, i) => {
+                    const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`;
+                    const done = !!h.completedDates[key];
+                    if (done) count++;
+                    return `
+                      <td class="py-2 text-center">
+                        <button onclick="toggleHabitDate('${h.id}', '${key}')"
+                          class="w-5 h-5 rounded-md border transition inline-block
+                          ${done ? 'bg-sage border-sage' : 'bg-cream/60 border-borderWarm hover:border-sage/60'}"
+                          title="${key}">
+                        </button>
+                      </td>
+                    `;
+                  }).join('');
+
+                  return `
+                    <tr class="group">
+                      <td class="py-2.5 pr-4 text-sm font-medium text-espresso flex items-center justify-between gap-2">
+                        <span class="truncate">${esc(h.name)}</span>
+                        <button onclick="deleteHabit('${h.id}')" class="text-taupe hover:text-roseAccent opacity-0 group-hover:opacity-100 text-xs">&times;</button>
+                      </td>
+                      ${squares}
+                      <td class="py-2.5 pl-3 text-right text-xs font-semibold text-sage">${count}d</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Wellness Log -->
+        <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="font-serif text-xl font-semibold text-espresso">Daily Wellness Log</h3>
+              <p class="text-xs text-taupe">Logging for ${parseDateKey(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Mood -->
+            <div class="p-4 rounded-xl bg-cream/60 border border-borderWarm/60">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-3">Mood</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${moods.map(m => `
+                  <button onclick="updateWellness('mood', '${m}')"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition
+                    ${wellness.mood === m ? 'bg-espresso text-white' : 'bg-white border border-borderWarm text-espresso hover:bg-sand'}">
+                    ${m}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Energy Level -->
+            <div class="p-4 rounded-xl bg-cream/60 border border-borderWarm/60">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-3">Energy Level (${wellness.energy}/5)</label>
+              <div class="flex items-center gap-2">
+                ${[1, 2, 3, 4, 5].map(lvl => `
+                  <button onclick="updateWellness('energy', ${lvl})"
+                    class="w-9 h-9 rounded-xl text-sm font-semibold transition
+                    ${wellness.energy >= lvl ? 'bg-sage text-white' : 'bg-white border border-borderWarm text-taupe hover:border-sage'}">
+                    ${lvl}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Water Intake -->
+            <div class="p-4 rounded-xl bg-cream/60 border border-borderWarm/60">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-3">Water Intake (${wellness.water} glasses)</label>
+              <div class="flex items-center gap-3">
+                <button onclick="updateWellness('water', Math.max(0, ${wellness.water} - 1))"
+                  class="w-9 h-9 rounded-xl bg-white border border-borderWarm text-espresso font-semibold hover:bg-sand transition">-</button>
+                <span class="text-2xl font-serif font-semibold text-sage w-8 text-center">${wellness.water}</span>
+                <button onclick="updateWellness('water', ${wellness.water} + 1)"
+                  class="w-9 h-9 rounded-xl bg-sage text-white font-semibold hover:bg-sage/90 transition">+</button>
+              </div>
+            </div>
+
+            <!-- Sleep Hours -->
+            <div class="p-4 rounded-xl bg-cream/60 border border-borderWarm/60">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-3">Sleep (Hours)</label>
+              <input type="number" step="0.5" min="0" max="24" value="${wellness.sleep}"
+                onchange="updateWellness('sleep', parseFloat(this.value) || 0)"
+                class="w-full px-3 py-2 rounded-xl border border-borderWarm bg-white text-lg font-serif font-semibold text-espresso focus:outline-none focus:border-sage" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addHabit(e) {
+      e.preventDefault();
+      const input = document.getElementById('newHabitInput');
+      const name = input.value.trim();
+      if (!name) return;
+      state.habits.push({ id: uid(), name, completedDates: {} });
+      saveState();
+      render();
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState();
+      render();
+    }
+
+    function toggleHabitDate(habitId, dateStr) {
+      const habit = state.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      if (habit.completedDates[dateStr]) {
+        delete habit.completedDates[dateStr];
+      } else {
+        habit.completedDates[dateStr] = true;
+      }
+      saveState();
+      render();
+    }
+
+    function updateWellness(field, value) {
+      const day = getDayData(state.selectedDate);
+      if (!day.wellness) day.wellness = { mood: 'Good', energy: 3, water: 0, sleep: 7 };
+      day.wellness[field] = value;
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 5. MEALS & GROCERIES VIEW
+    // =========================================================================
+    function renderMealsView() {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      return `
+        <div class="pb-2 border-b border-borderWarm">
+          <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Live | Food &amp; Fitness</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Dinner and groceries sorted.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- 7-Day Meal Planner -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm overflow-x-auto">
+            <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Weekly Meal Plan</h3>
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr class="border-b border-borderWarm">
+                  <th class="py-2 pr-3 text-xs font-semibold uppercase tracking-wider text-taupe w-20">Day</th>
+                  <th class="py-2 px-2 text-xs font-semibold uppercase tracking-wider text-taupe">Breakfast</th>
+                  <th class="py-2 px-2 text-xs font-semibold uppercase tracking-wider text-taupe">Lunch</th>
+                  <th class="py-2 px-2 text-xs font-semibold uppercase tracking-wider text-taupe">Dinner</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-borderWarm/50">
+                ${days.map(d => {
+                  const m = state.mealPlan[d] || { breakfast: '', lunch: '', dinner: '' };
+                  return `
+                    <tr>
+                      <td class="py-2.5 pr-3 font-serif font-semibold text-espresso text-sm">${d}</td>
+                      <td class="py-2 px-1.5">
+                        <input type="text" value="${esc(m.breakfast)}" placeholder="..."
+                          onchange="updateMealPlan('${d}', 'breakfast', this.value)"
+                          class="w-full px-2.5 py-1.5 rounded-lg bg-cream/60 border border-borderWarm/60 text-xs text-espresso focus:outline-none focus:border-sage" />
+                      </td>
+                      <td class="py-2 px-1.5">
+                        <input type="text" value="${esc(m.lunch)}" placeholder="..."
+                          onchange="updateMealPlan('${d}', 'lunch', this.value)"
+                          class="w-full px-2.5 py-1.5 rounded-lg bg-cream/60 border border-borderWarm/60 text-xs text-espresso focus:outline-none focus:border-sage" />
+                      </td>
+                      <td class="py-2 px-1.5">
+                        <input type="text" value="${esc(m.dinner)}" placeholder="..."
+                          onchange="updateMealPlan('${d}', 'dinner', this.value)"
+                          class="w-full px-2.5 py-1.5 rounded-lg bg-cream/60 border border-borderWarm/60 text-xs text-espresso focus:outline-none focus:border-sage" />
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Grocery List -->
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-serif text-xl font-semibold text-espresso">Grocery List</h3>
+              <button onclick="clearCheckedGroceries()" class="text-xs text-sage hover:underline font-medium">Clear bought</button>
+            </div>
+
+            <form onsubmit="addGrocery(event)" class="flex gap-2 mb-4">
+              <input type="text" id="newGroceryInput" placeholder="Add item..." required
+                class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-espresso text-white text-sm font-medium hover:bg-espresso/90 transition">+</button>
+            </form>
+
+            <div class="space-y-2 flex-1 overflow-y-auto max-h-[360px]">
+              ${state.groceries.length === 0 ? `
+                <p class="text-sm text-taupe italic py-6 text-center">Your grocery list is empty.</p>
+              ` : state.groceries.map(g => `
+                <div class="group flex items-center gap-2.5 p-2 rounded-xl hover:bg-cream/60 transition">
+                  <input type="checkbox" class="planner-checkbox" ${g.done ? 'checked' : ''} onchange="toggleGrocery('${g.id}')" />
+                  <span class="flex-1 text-sm ${g.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(g.text)}</span>
+                  <button onclick="deleteGrocery('${g.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100 text-sm px-1">&times;</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateMealPlan(day, mealType, val) {
+      if (!state.mealPlan[day]) state.mealPlan[day] = { breakfast: '', lunch: '', dinner: '' };
+      state.mealPlan[day][mealType] = val;
+      saveState();
+    }
+
+    function addGrocery(e) {
+      e.preventDefault();
+      const input = document.getElementById('newGroceryInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.groceries.push({ id: uid(), text, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleGrocery(id) {
+      const g = state.groceries.find(i => i.id === id);
+      if (g) {
+        g.done = !g.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteGrocery(id) {
+      state.groceries = state.groceries.filter(i => i.id !== id);
+      saveState();
+      render();
+    }
+
+    function clearCheckedGroceries() {
+      state.groceries = state.groceries.filter(i => !i.done);
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 6. HOME & LISTS VIEW
+    // =========================================================================
+    function setCollectionTab(tab) {
+      state.activeCollection = tab;
+      saveState();
+      render();
+    }
+
+    function renderHomeView() {
+      const cleaningSections = [
+        { key: 'daily', label: 'Daily Rhythm' },
+        { key: 'weekly', label: 'Weekly Rhythm' },
+        { key: 'monthly', label: 'Monthly Rhythm' }
+      ];
+
+      const collectionTabs = [
+        { key: 'books', label: 'Books' },
+        { key: 'movies', label: 'Movies & TV' },
+        { key: 'places', label: 'Places to Visit' },
+        { key: 'gifts', label: 'Gift Ideas' }
+      ];
+
+      const activeCol = state.activeCollection || 'books';
+      const colItems = state.collections[activeCol] || [];
+
+      return `
+        <div class="pb-2 border-b border-borderWarm">
+          <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Live &amp; Manage | Home &amp; Lists</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">A home that runs itself.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Cleaning Schedule -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-6">
+            <h3 class="font-serif text-xl font-semibold text-espresso">Cleaning Schedule</h3>
+            ${cleaningSections.map(sec => {
+              const items = state.cleaning[sec.key] || [];
+              return `
+                <div>
+                  <h4 class="text-xs font-semibold uppercase tracking-wider text-sage mb-2.5">${sec.label}</h4>
+                  <div class="space-y-1.5 mb-2.5">
+                    ${items.map(item => `
+                      <div class="group flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-cream/60">
+                        <input type="checkbox" class="planner-checkbox" ${item.done ? 'checked' : ''} onchange="toggleCleaning('${sec.key}', '${item.id}')" />
+                        <span class="flex-1 text-sm ${item.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(item.text)}</span>
+                        <button onclick="deleteCleaning('${sec.key}', '${item.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100 text-sm px-1">&times;</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <form onsubmit="addCleaning(event, '${sec.key}')" class="flex gap-2">
+                    <input type="text" id="clean-${sec.key}" placeholder="Add ${sec.key} chore..." required
+                      class="flex-1 px-3 py-1.5 rounded-xl border border-borderWarm bg-cream/50 text-xs text-espresso focus:outline-none focus:border-sage" />
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-sand text-espresso text-xs font-medium hover:bg-espresso hover:text-white transition">+</button>
+                  </form>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Collections -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm flex flex-col">
+            <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Collections</h3>
+            
+            <!-- Collection Tabs -->
+            <div class="flex flex-wrap gap-1.5 mb-5">
+              ${collectionTabs.map(t => `
+                <button onclick="setCollectionTab('${t.key}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-medium transition
+                  ${activeCol === t.key ? 'bg-sage text-white' : 'bg-cream text-taupe hover:text-espresso border border-borderWarm'}">
+                  ${t.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Add Collection Item -->
+            <form onsubmit="addCollectionItem(event, '${activeCol}')" class="flex gap-2 mb-4">
+              <input type="text" id="newColInput" placeholder="Add to ${collectionTabs.find(t => t.key === activeCol).label}..." required
+                class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-espresso text-white text-sm font-medium hover:bg-espresso/90 transition">Add</button>
+            </form>
+
+            <!-- Collection Items -->
+            <div class="space-y-2 flex-1 overflow-y-auto max-h-[400px]">
+              ${colItems.length === 0 ? `
+                <p class="text-sm text-taupe italic py-8 text-center">Nothing saved here yet.</p>
+              ` : colItems.map(item => `
+                <div class="group flex items-center gap-2.5 p-2.5 rounded-xl bg-cream/50 border border-borderWarm/60">
+                  <input type="checkbox" class="planner-checkbox" ${item.done ? 'checked' : ''} onchange="toggleCollectionItem('${activeCol}', '${item.id}')" />
+                  <span class="flex-1 text-sm ${item.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(item.text)}</span>
+                  <button onclick="deleteCollectionItem('${activeCol}', '${item.id}')" class="text-taupe hover:text-roseAccent opacity-60 group-hover:opacity-100 text-sm px-1">&times;</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCleaning(e, secKey) {
+      e.preventDefault();
+      const input = document.getElementById(`clean-${secKey}`);
+      const text = input.value.trim();
+      if (!text) return;
+      state.cleaning[secKey].push({ id: uid(), text, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleCleaning(secKey, id) {
+      const item = state.cleaning[secKey].find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteCleaning(secKey, id) {
+      state.cleaning[secKey] = state.cleaning[secKey].filter(i => i.id !== id);
+      saveState();
+      render();
+    }
+
+    function addCollectionItem(e, colKey) {
+      e.preventDefault();
+      const input = document.getElementById('newColInput');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!state.collections[colKey]) state.collections[colKey] = [];
+      state.collections[colKey].push({ id: uid(), text, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleCollectionItem(colKey, id) {
+      const item = state.collections[colKey].find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveState();
+        render();
+      }
+    }
+
+    function deleteCollectionItem(colKey, id) {
+      state.collections[colKey] = state.collections[colKey].filter(i => i.id !== id);
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 7. NOTEBOOK VIEW ("Somewhere for the rest")
+    // =========================================================================
+    function renderNotebookView() {
+      const notes = state.notes || [];
+      let activeNote = notes.find(n => n.id === state.activeNoteId) || notes[0];
+      if (!activeNote && notes.length > 0) {
+        activeNote = notes[0];
+        state.activeNoteId = activeNote.id;
+      }
+
+      const paperClass = activeNote ? `paper-${activeNote.paper || state.settings.defaultPaper || 'lined'}` : 'paper-lined';
+
+      return `
+        <div class="pb-2 border-b border-borderWarm">
+          <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Manage | Notebook</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Somewhere for the rest.</h2>
+          <p class="text-sm text-taupe mt-1">Lined, dot grid, grid or blank, for whatever doesn't fit elsewhere.</p>
+        </div>
+
+        <!-- Note Tabs -->
+        <div class="flex flex-wrap items-center gap-2">
+          ${notes.map(n => `
+            <div class="inline-flex items-center rounded-xl border transition ${n.id === activeNote?.id ? 'bg-espresso text-white border-espresso' : 'bg-white text-espresso border-borderWarm hover:bg-sand/60'}">
+              <button onclick="selectNote('${n.id}')" class="px-3.5 py-2 text-xs sm:text-sm font-medium">
+                ${esc(n.title || 'Untitled')}
+              </button>
+              ${notes.length > 1 ? `
+                <button onclick="deleteNote('${n.id}')" class="pr-2.5 text-xs opacity-60 hover:opacity-100" title="Delete note">&times;</button>
+              ` : ''}
+            </div>
+          `).join('')}
+          <button onclick="createNewNote()" class="px-3.5 py-2 rounded-xl bg-sageLight text-sage text-xs sm:text-sm font-medium hover:bg-sage hover:text-white transition">
+            + New Note
+          </button>
+        </div>
+
+        ${activeNote ? `
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+            <!-- Note Header & Paper Style -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-borderWarm">
+              <input type="text" value="${esc(activeNote.title)}" placeholder="Note title..."
+                oninput="updateNoteTitle('${activeNote.id}', this.value)"
+                class="font-serif text-2xl font-semibold text-espresso bg-transparent focus:outline-none flex-1" />
+              
+              <div class="flex items-center gap-2">
+                <label class="text-xs text-taupe font-medium">Paper:</label>
+                <select onchange="updateNotePaper('${activeNote.id}', this.value)"
+                  class="px-3 py-1.5 rounded-xl border border-borderWarm bg-cream/60 text-xs font-medium text-espresso focus:outline-none focus:border-sage">
+                  <option value="lined" ${activeNote.paper === 'lined' ? 'selected' : ''}>Lined</option>
+                  <option value="dot" ${activeNote.paper === 'dot' ? 'selected' : ''}>Dot Grid</option>
+                  <option value="grid" ${activeNote.paper === 'grid' ? 'selected' : ''}>Grid</option>
+                  <option value="blank" ${activeNote.paper === 'blank' ? 'selected' : ''}>Blank</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Note Body -->
+            <textarea oninput="updateNoteBody('${activeNote.id}', this.value)" placeholder="Start writing..."
+              class="w-full min-h-[380px] p-4 rounded-xl border border-borderWarm/60 bg-cream/30 text-sm text-espresso focus:outline-none focus:border-sage resize-y ${paperClass}">${esc(activeNote.body)}</textarea>
+
+            <!-- Quick-Insert Templates -->
+            <div class="flex flex-wrap items-center gap-2 pt-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-taupe mr-1">Templates:</span>
+              <button onclick="insertNoteTemplate('${activeNote.id}', 'meeting')" class="px-3 py-1.5 rounded-lg bg-sand/70 text-espresso text-xs font-medium hover:bg-sand transition">Meeting notes</button>
+              <button onclick="insertNoteTemplate('${activeNote.id}', 'braindump')" class="px-3 py-1.5 rounded-lg bg-sand/70 text-espresso text-xs font-medium hover:bg-sand transition">Brain dump</button>
+              <button onclick="insertNoteTemplate('${activeNote.id}', 'proscons')" class="px-3 py-1.5 rounded-lg bg-sand/70 text-espresso text-xs font-medium hover:bg-sand transition">Pros &amp; cons</button>
+              <button onclick="insertNoteTemplate('${activeNote.id}', 'packing')" class="px-3 py-1.5 rounded-lg bg-sand/70 text-espresso text-xs font-medium hover:bg-sand transition">Packing list</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function selectNote(id) {
+      state.activeNoteId = id;
+      saveState();
+      render();
+    }
+
+    function createNewNote() {
+      const id = 'note-' + uid();
+      state.notes.push({
+        id,
+        title: 'Untitled Note',
+        paper: state.settings.defaultPaper || 'lined',
+        body: ''
+      });
+      state.activeNoteId = id;
+      saveState();
+      render();
+    }
+
+    function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      if (state.activeNoteId === id && state.notes.length > 0) {
+        state.activeNoteId = state.notes[0].id;
+      }
+      saveState();
+      render();
+    }
+
+    function updateNoteTitle(id, title) {
+      const n = state.notes.find(x => x.id === id);
+      if (n) {
+        n.title = title;
+        saveState();
+      }
+    }
+
+    function updateNotePaper(id, paper) {
+      const n = state.notes.find(x => x.id === id);
+      if (n) {
+        n.paper = paper;
+        saveState();
+        render();
+      }
+    }
+
+    function updateNoteBody(id, body) {
+      const n = state.notes.find(x => x.id === id);
+      if (n) {
+        n.body = body;
+        saveState();
+      }
+    }
+
+    function insertNoteTemplate(id, type) {
+      const n = state.notes.find(x => x.id === id);
+      if (!n) return;
+      const templates = {
+        meeting: 'Date:\nAttendees:\n\nAgenda:\n- \n\nAction Items:\n[ ] ',
+        braindump: 'What is on my mind right now:\n- \n- \n- \n\nNext small step:\n',
+        proscons: 'Decision:\n\nPROS:\n+ \n+ \n\nCONS:\n- \n- ',
+        packing: 'PACKING LIST\n[ ] Clothes\n[ ] Toiletries\n[ ] Chargers\n[ ] Documents'
+      };
+      n.body = (n.body ? n.body + '\n\n' : '') + (templates[type] || '');
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 8. TRAVEL VIEW ("Every trip, one page")
+    // =========================================================================
+    function renderTravelView() {
+      const trips = state.trips || [];
+      let trip = trips.find(t => t.id === state.activeTripId) || trips[0];
+      if (!trip && trips.length > 0) {
+        trip = trips[0];
+        state.activeTripId = trip.id;
+      }
+
+      const totalBudget = trip ? trip.budget.reduce((sum, b) => sum + (parseFloat(b.amount) || 0), 0) : 0;
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-borderWarm">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Enjoy | Travel</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Every trip, one page.</h2>
+            <p class="text-sm text-taupe mt-1">Itinerary, packing list, bookings, and budget.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select onchange="selectTrip(this.value)" class="px-3 py-2 rounded-xl border border-borderWarm bg-white text-sm font-medium text-espresso focus:outline-none focus:border-sage">
+              ${trips.map(t => `<option value="${t.id}" ${t.id === trip?.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+            </select>
+            <button onclick="createNewTrip()" class="px-3.5 py-2 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage/90 transition">+ New Trip</button>
+          </div>
+        </div>
+
+        ${trip ? `
+          <!-- Trip Header -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex-1">
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-taupe">Trip Name</label>
+              <input type="text" value="${esc(trip.name)}" onchange="updateTripField('${trip.id}', 'name', this.value)"
+                class="w-full font-serif text-2xl font-semibold text-espresso bg-transparent focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-taupe">Dates</label>
+              <input type="text" value="${esc(trip.dates)}" onchange="updateTripField('${trip.id}', 'dates', this.value)"
+                class="w-full sm:w-48 px-3 py-1.5 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Trip Planner (Bookings & Status) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Trip Planner</h3>
+              <form onsubmit="addTripPlannerItem(event, '${trip.id}')" class="flex gap-2 mb-4">
+                <input type="text" id="tripPlanInput" placeholder="Add booking or task..." required
+                  class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-espresso text-white text-sm font-medium hover:bg-espresso/90 transition">+</button>
+              </form>
+              <div class="space-y-2">
+                ${trip.planner.map(p => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-cream/50 border border-borderWarm/60">
+                    <span class="text-sm text-espresso flex-1">${esc(p.item)}</span>
+                    <select onchange="updateTripPlannerStatus('${trip.id}', '${p.id}', this.value)"
+                      class="px-2.5 py-1 rounded-lg border border-borderWarm bg-white text-xs font-medium text-espresso focus:outline-none">
+                      <option value="Needed" ${p.status === 'Needed' ? 'selected' : ''}>Needed</option>
+                      <option value="Booked" ${p.status === 'Booked' ? 'selected' : ''}>Booked</option>
+                      <option value="Done" ${p.status === 'Done' ? 'selected' : ''}>Done</option>
+                    </select>
+                    <button onclick="deleteTripSubItem('${trip.id}', 'planner', '${p.id}')" class="text-taupe hover:text-roseAccent text-sm px-1">&times;</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Itinerary Sketch -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-espresso">Itinerary Sketch</h3>
+                <button onclick="addTripDay('${trip.id}')" class="text-xs font-medium text-sage bg-sageLight px-3 py-1.5 rounded-xl hover:bg-sage hover:text-white transition">+ Add Day</button>
+              </div>
+              <div class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+                ${trip.itinerary.map(it => `
+                  <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-cream/50 border border-borderWarm/60">
+                    <span class="text-xs font-semibold text-sage bg-sageLight px-2.5 py-1 rounded-lg whitespace-nowrap">${esc(it.day)}</span>
+                    <input type="text" value="${esc(it.plan)}" placeholder="Plans for ${esc(it.day)}..."
+                      onchange="updateTripItinerary('${trip.id}', '${it.id}', this.value)"
+                      class="flex-1 bg-transparent text-sm text-espresso focus:outline-none" />
+                    <button onclick="deleteTripSubItem('${trip.id}', 'itinerary', '${it.id}')" class="text-taupe hover:text-roseAccent text-sm px-1">&times;</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Packing List -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Packing List</h3>
+              <form onsubmit="addTripPacking(event, '${trip.id}')" class="flex gap-2 mb-4">
+                <input type="text" id="tripPackInput" placeholder="Add item..." required
+                  class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-sage text-white text-sm font-medium">+</button>
+              </form>
+              <div class="space-y-2 max-h-[240px] overflow-y-auto">
+                ${trip.packing.map(pk => `
+                  <div class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-cream/60">
+                    <input type="checkbox" class="planner-checkbox" ${pk.done ? 'checked' : ''} onchange="toggleTripPacking('${trip.id}', '${pk.id}')" />
+                    <span class="flex-1 text-sm ${pk.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(pk.text)}</span>
+                    <button onclick="deleteTripSubItem('${trip.id}', 'packing', '${pk.id}')" class="text-taupe hover:text-roseAccent text-sm px-1">&times;</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Places & Restaurants -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm">
+              <h3 class="font-serif text-xl font-semibold text-espresso mb-4">Places &amp; Restaurants</h3>
+              <form onsubmit="addTripPlace(event, '${trip.id}')" class="flex gap-2 mb-4">
+                <input type="text" id="tripPlaceInput" placeholder="Add a place..." required
+                  class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+                <button type="submit" class="px-3.5 py-2 rounded-xl bg-espresso text-white text-sm font-medium">+</button>
+              </form>
+              <div class="space-y-2 max-h-[240px] overflow-y-auto">
+                ${trip.places.map(pl => `
+                  <div class="flex items-center justify-between p-2 rounded-xl bg-cream/50 border border-borderWarm/60 text-sm text-espresso">
+                    <span>${esc(pl.text)}</span>
+                    <button onclick="deleteTripSubItem('${trip.id}', 'places', '${pl.id}')" class="text-taupe hover:text-roseAccent text-sm px-1">&times;</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Travel Budget -->
+            <div class="lg:col-span-4 bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-semibold text-espresso">Travel Budget</h3>
+                <span class="text-sm font-semibold text-sage bg-sageLight px-3 py-1 rounded-full">Total: $${totalBudget.toFixed(2)}</span>
+              </div>
+              <form onsubmit="addTripBudget(event, '${trip.id}')" class="flex gap-2 mb-4">
+                <input type="text" id="tripBudgetItem" placeholder="Expense..." required
+                  class="flex-1 px-3 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+                <input type="number" id="tripBudgetAmt" placeholder="$" step="0.01" required
+                  class="w-20 px-2.5 py-2 rounded-xl border border-borderWarm bg-cream/50 text-sm text-espresso focus:outline-none focus:border-sage" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-sage text-white text-sm font-medium">+</button>
+              </form>
+              <div class="space-y-2 flex-1 overflow-y-auto max-h-[240px]">
+                ${trip.budget.map(b => `
+                  <div class="flex items-center justify-between p-2 rounded-xl bg-cream/50 border border-borderWarm/60 text-sm">
+                    <span class="text-espresso">${esc(b.item)}</span>
+                    <div class="flex items-center gap-2">
+                      <span class="font-medium text-espresso">$${(parseFloat(b.amount) || 0).toFixed(2)}</span>
+                      <button onclick="deleteTripSubItem('${trip.id}', 'budget', '${b.id}')" class="text-taupe hover:text-roseAccent">&times;</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function selectTrip(id) {
+      state.activeTripId = id;
+      saveState();
+      render();
+    }
+
+    function createNewTrip() {
+      const id = 'trip-' + uid();
+      state.trips.push({
+        id,
+        name: 'New Trip',
+        dates: 'TBD',
+        planner: [
+          { id: uid(), item: 'Flights', status: 'Needed' },
+          { id: uid(), item: 'Accommodation', status: 'Needed' }
+        ],
+        itinerary: [{ id: uid(), day: 'Day 1', plan: '' }],
+        packing: [],
+        places: [],
+        budget: []
+      });
+      state.activeTripId = id;
+      saveState();
+      render();
+    }
+
+    function updateTripField(tripId, field, value) {
+      const t = state.trips.find(x => x.id === tripId);
+      if (t) {
+        t[field] = value;
+        saveState();
+      }
+    }
+
+    function addTripPlannerItem(e, tripId) {
+      e.preventDefault();
+      const input = document.getElementById('tripPlanInput');
+      const item = input.value.trim();
+      if (!item) return;
+      const t = state.trips.find(x => x.id === tripId);
+      if (t) {
+        t.planner.push({ id: uid(), item, status: 'Needed' });
+        saveState();
+        render();
+      }
+    }
+
+    function updateTripPlannerStatus(tripId, itemId, status) {
+      const t = state.trips.find(x => x.id === tripId);
+      const p = t?.planner.find(x => x.id === itemId);
+      if (p) {
+        p.status = status;
+        saveState();
+      }
+    }
+
+    function addTripDay(tripId) {
+      const t = state.trips.find(x => x.id === tripId);
+      if (t) {
+        t.itinerary.push({ id: uid(), day: `Day ${t.itinerary.length + 1}`, plan: '' });
+        saveState();
+        render();
+      }
+    }
+
+    function updateTripItinerary(tripId, itemId, plan) {
+      const t = state.trips.find(x => x.id === tripId);
+      const it = t?.itinerary.find(x => x.id === itemId);
+      if (it) {
+        it.plan = plan;
+        saveState();
+      }
+    }
+
+    function addTripPacking(e, tripId) {
+      e.preventDefault();
+      const text = document.getElementById('tripPackInput').value.trim();
+      if (!text) return;
+      const t = state.trips.find(x => x.id === tripId);
+      if (t) {
+        t.packing.push({ id: uid(), text, done: false });
+        saveState();
+        render();
+      }
+    }
+
+    function toggleTripPacking(tripId, itemId) {
+      const t = state.trips.find(x => x.id === tripId);
+      const pk = t?.packing.find(x => x.id === itemId);
+      if (pk) {
+        pk.done = !pk.done;
+        saveState();
+        render();
+      }
+    }
+
+    function addTripPlace(e, tripId) {
+      e.preventDefault();
+      const text = document.getElementById('tripPlaceInput').value.trim();
+      if (!text) return;
+      const t = state.trips.find(x => x.id === tripId);
+      if (t) {
+        t.places.push({ id: uid(), text });
+        saveState();
+        render();
+      }
+    }
+
+    function addTripBudget(e, tripId) {
+      e.preventDefault();
+      const item = document.getElementById('tripBudgetItem').value.trim();
+      const amount = parseFloat(document.getElementById('tripBudgetAmt').value) || 0;
+      if (!item) return;
+      const t = state.trips.find(x => x.id === tripId);
+      if (t) {
+        t.budget.push({ id: uid(), item, amount });
+        saveState();
+        render();
+      }
+    }
+
+    function deleteTripSubItem(tripId, listKey, itemId) {
+      const t = state.trips.find(x => x.id === tripId);
+      if (t && t[listKey]) {
+        t[listKey] = t[listKey].filter(x => x.id !== itemId);
+        saveState();
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 9. LIFE RESET VIEW ("Start fresh in seven days")
+    // =========================================================================
+    function renderResetView() {
+      const steps = state.lifeReset || [];
+      const doneCount = steps.filter(s => s.done).length;
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-borderWarm">
+          <div>
+            <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Reflect | Life Reset</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Start fresh in seven days.</h2>
+            <p class="text-sm text-taupe mt-1">A gentle reset to clear the noise whenever you need one.</p>
+          </div>
+          <div class="text-sm font-medium text-sage bg-sageLight px-4 py-2 rounded-xl">
+            ${doneCount} of ${steps.length} completed
+          </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto space-y-3">
+          ${steps.map(s => `
+            <div class="bg-white rounded-2xl border ${s.done ? 'border-sage/50 bg-sageLight/20' : 'border-borderWarm'} p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
+              <div class="flex items-start gap-4">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0 ${s.done ? 'bg-sage text-white' : 'bg-sand text-espresso'}">
+                  ${s.done ? '&#10003;' : s.step}
+                </div>
+                <div>
+                  <h3 class="font-serif text-lg font-semibold ${s.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(s.title)}</h3>
+                  <p class="text-sm text-taupe mt-0.5">${esc(s.desc)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button onclick="switchView('${s.targetView}')" class="px-3 py-1.5 rounded-xl border border-borderWarm bg-cream/60 text-xs font-medium text-espresso hover:bg-sand transition whitespace-nowrap">
+                  ${esc(s.btnLabel)}
+                </button>
+                <button onclick="toggleResetStep(${s.step})" class="px-3.5 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap ${s.done ? 'bg-sage text-white' : 'bg-espresso text-white hover:bg-espresso/90'}">
+                  ${s.done ? 'Done' : 'Mark done'}
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function toggleResetStep(stepNum) {
+      const s = state.lifeReset.find(x => x.step === stepNum);
+      if (s) {
+        s.done = !s.done;
+        saveState();
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 10. SETTINGS / CUSTOMIZE VIEW ("Make it look like you")
+    // =========================================================================
+    const ACCENT_PALETTE = [
+      { name: 'Sage Green', hex: '#5F7A61', light: '#EBF0EB' },
+      { name: 'Dusty Rose', hex: '#D8648B', light: '#FCECF1' },
+      { name: 'Terracotta', hex: '#C87D55', light: '#F9EFE9' },
+      { name: 'Slate Blue', hex: '#5B7C99', light: '#EBF1F6' },
+      { name: 'Warm Ochre', hex: '#C49A45', light: '#F8F2E4' },
+      { name: 'Lavender', hex: '#8A7090', light: '#F2EEF4' },
+      { name: 'Forest', hex: '#3B5E47', light: '#E6EFE9' },
+      { name: 'Espresso', hex: '#5C4D42', light: '#EFECE9' },
+      { name: 'Coral', hex: '#E07A5F', light: '#FCEEE9' }
+    ];
+
+    function applySettings() {
+      const s = state.settings || defaultState.settings;
+      if (s.theme === 'dark') {
+        document.body.classList.add('dark-mode');
+      } else {
+        document.body.classList.remove('dark-mode');
+      }
+      document.documentElement.style.setProperty('--accent', s.accent || '#5F7A61');
+      document.documentElement.style.setProperty('--accent-light', s.accentLight || '#EBF0EB');
+    }
+
+    function renderSettingsView() {
+      const s = state.settings || defaultState.settings;
+
+      return `
+        <div class="pb-2 border-b border-borderWarm">
+          <p class="text-xs font-medium uppercase tracking-widest text-sage mb-1">Account | Settings</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-espresso">Make it look like you.</h2>
+          <p class="text-sm text-taupe mt-1">Light or dark, nine colours, four papers and labels you name yourself.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Appearance -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-6">
+            <h3 class="font-serif text-xl font-semibold text-espresso">Appearance</h3>
+
+            <!-- Theme -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-2.5">Theme Mode</label>
+              <div class="flex gap-3">
+                <button onclick="setTheme('light')" class="flex-1 py-2.5 rounded-xl border text-sm font-medium transition ${s.theme === 'light' ? 'bg-espresso text-white border-espresso' : 'bg-cream/60 text-espresso border-borderWarm'}">
+                  Always Light
+                </button>
+                <button onclick="setTheme('dark')" class="flex-1 py-2.5 rounded-xl border text-sm font-medium transition ${s.theme === 'dark' ? 'bg-espresso text-white border-espresso' : 'bg-cream/60 text-espresso border-borderWarm'}">
+                  Always Dark
+                </button>
+              </div>
+            </div>
+
+            <!-- Accent Color -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-2.5">Accent Colour</label>
+              <div class="flex flex-wrap gap-3">
+                ${ACCENT_PALETTE.map(c => `
+                  <button onclick="setAccent('${c.hex}', '${c.light}')" title="${c.name}"
+                    class="w-9 h-9 rounded-full border-2 transition transform hover:scale-105 ${s.accent === c.hex ? 'border-espresso scale-110 ring-2 ring-offset-2 ring-espresso/30' : 'border-white shadow-sm'}"
+                    style="background-color: ${c.hex};">
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Default Paper Style -->
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-2.5">Default Notebook Paper</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${['lined', 'dot', 'grid', 'blank'].map(p => `
+                  <button onclick="setDefaultPaper('${p}')"
+                    class="py-2 rounded-xl border text-xs font-medium capitalize transition ${s.defaultPaper === p ? 'bg-sage text-white border-sage' : 'bg-cream/60 text-espresso border-borderWarm'}">
+                    ${p === 'dot' ? 'Dot Grid' : p}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Labels -->
+          <div class="bg-white rounded-2xl border border-borderWarm p-5 sm:p-6 shadow-sm space-y-4">
+            <h3 class="font-serif text-xl font-semibold text-espresso">Custom Labels</h3>
+            <p class="text-xs text-taupe">Rename your life categories to match your own routine.</p>
+
+            <div class="space-y-2.5">
+              ${(s.labels || []).map(lbl => `
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-cream/50 border border-borderWarm/60">
+                  <span class="w-4 h-4 rounded-full flex-shrink-0" style="background-color: ${lbl.color};"></span>
+                  <input type="text" value="${esc(lbl.name)}" onchange="updateCustomLabel('${lbl.id}', this.value)"
+                    class="flex-1 bg-transparent text-sm font-medium text-espresso focus:outline-none" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setTheme(theme) {
+      state.settings.theme = theme;
+      applySettings();
+      saveState();
+      render();
+    }
+
+    function setAccent(hex, light) {
+      state.settings.accent = hex;
+      state.settings.accentLight = light;
+      applySettings();
+      saveState();
+      render();
+    }
+
+    function setDefaultPaper(paper) {
+      state.settings.defaultPaper = paper;
+      saveState();
+      render();
+    }
+
+    function updateCustomLabel(id, name) {
+      const lbl = state.settings.labels.find(l => l.id === id);
+      if (lbl) {
+        lbl.name = name.trim();
+        saveState();
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      applySettings();
+      render();
+    });
+  </script>
+</body>
+</html>
